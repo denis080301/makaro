@@ -1,0 +1,117 @@
+const PRODUCTS = [
+  { id:1, title:"Chaqueta Urbana", price:79.99, category:"Chaquetas", sizes:["S","M","L"], image:"https://images.unsplash.com/photo-1520975698511-7a6e9b6a4f44?w=600", description:"Chaqueta ligera, perfecta para la ciudad." },
+  { id:2, title:"Camiseta Básica", price:19.50, category:"Camisetas", sizes:["S","M","L"], image:"https://images.unsplash.com/photo-1520975698511-1d2c9f6c9a6f?w=600", description:"Camiseta de algodón 100% — suave y transpirable." },
+  { id:3, title:"Jeans Slim Fit", price:49.99, category:"Pantalones", sizes:["30","32","34"], image:"https://images.unsplash.com/photo-1514996937319-344454492b37?w=600", description:"Jeans con elasticidad y corte moderno." },
+  { id:4, title:"Vestido Veraniego", price:59.00, category:"Vestidos", sizes:["S","M","L"], image:"https://images.unsplash.com/photo-1503342452485-86f7b4a2e8f4?w=600", description:"Vestido ligero, ideal para días cálidos." }
+];
+
+let state = {
+  query: "",
+  category: "Todas",
+  sort: "recomendado",
+  cart: JSON.parse(localStorage.getItem("makaro_cart") || "[]")
+};
+
+const $ = s => document.querySelector(s);
+
+const grid = $("#productsGrid");
+const results = $("#resultsCount");
+const category = $("#category");
+const sort = $("#sort");
+const search = $("#search");
+const cartSidebar = $("#cartSidebar");
+const cartList = $("#cartList");
+const cartTotal = $("#cartTotal");
+const cartCount = $("#cartCount");
+const year = $("#year");
+
+year.textContent = new Date().getFullYear();
+
+// Render productos
+function renderProducts() {
+  let list = PRODUCTS.filter(p => state.category === "Todas" ? true : p.category === state.category);
+  if (state.query) {
+    list = list.filter(p => p.title.toLowerCase().includes(state.query.toLowerCase()));
+  }
+  if (state.sort === "precio-asc") list.sort((a,b)=>a.price-b.price);
+  if (state.sort === "precio-desc") list.sort((a,b)=>b.price-a.price);
+
+  results.textContent = `Mostrando ${list.length} resultados`;
+
+  grid.innerHTML = list.map(p => `
+    <div class="card">
+      <img src="${p.image}" alt="${p.title}" onclick="openModal(${p.id})">
+      <div class="card-body">
+        <h3>${p.title}</h3>
+        <div class="price">S/ ${p.price.toFixed(2)}</div>
+        <button class="btn" onclick="addToCart(${p.id})">Agregar</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// Render carrito
+function renderCart() {
+  if (state.cart.length === 0) {
+    cartList.innerHTML = "<p>Tu carrito está vacío.</p>";
+    cartTotal.textContent = "S/ 0.00";
+    cartCount.style.display = "none";
+    return;
+  }
+  cartList.innerHTML = state.cart.map((item,i)=>`
+    <div class="cart-item">
+      <div>${item.title} (${item.qty})</div>
+      <div>
+        <span>S/ ${(item.price * item.qty).toFixed(2)}</span>
+        <button onclick="removeFromCart(${i})">❌</button>
+      </div>
+    </div>
+  `).join("");
+  const total = state.cart.reduce((s,it)=>s+it.price*it.qty,0);
+  cartTotal.textContent = `S/ ${total.toFixed(2)}`;
+  cartCount.textContent = state.cart.reduce((s,it)=>s+it.qty,0);
+  cartCount.style.display = "inline-block";
+  localStorage.setItem("makaro_cart", JSON.stringify(state.cart));
+}
+
+function addToCart(id) {
+  const product = PRODUCTS.find(p=>p.id===id);
+  const item = state.cart.find(i=>i.id===id);
+  if(item) item.qty++;
+  else state.cart.push({ ...product, qty:1 });
+  renderCart();
+}
+
+function removeFromCart(i) {
+  state.cart.splice(i,1);
+  renderCart();
+}
+
+function openModal(id) {
+  const p = PRODUCTS.find(x=>x.id===id);
+  $("#modalOverlay").classList.add("show");
+  $("#modalTitle").textContent = p.title;
+  $("#modalImage").src = p.image;
+  $("#modalPrice").textContent = `S/ ${p.price.toFixed(2)}`;
+  $("#modalDesc").textContent = p.description;
+  $("#modalAdd").onclick = ()=>{ addToCart(p.id); closeModal(); };
+}
+
+function closeModal() {
+  $("#modalOverlay").classList.remove("show");
+}
+
+$("#closeModal").onclick = closeModal;
+$("#cartToggle").onclick = ()=>cartSidebar.classList.toggle("open");
+$("#closeCart").onclick = ()=>cartSidebar.classList.remove("open");
+$("#checkoutBtn").onclick = ()=>alert("Compra simulada. Gracias por tu pedido!");
+$("#clearBtn").onclick = ()=>{ state.cart=[]; renderCart(); };
+search.oninput = e=>{ state.query = e.target.value; renderProducts(); };
+category.onchange = e=>{ state.category = e.target.value; renderProducts(); };
+sort.onchange = e=>{ state.sort = e.target.value; renderProducts(); };
+
+const cats = ["Todas", ...new Set(PRODUCTS.map(p=>p.category))];
+category.innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join("");
+
+renderProducts();
+renderCart();

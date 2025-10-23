@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MAKARO - Tienda de Ropa</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">MK</div>
+        <div>
+          <h1>MAKARO</h1>
+          <div class="menu muted">Ropa · Estilo · Minimal</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <nav class="menu">
+          <a href="#">Inicio</a>
+          <a href="#">Hombres</a>
+          <a href="#">Mujeres</a>
+          <a href="#">Novedades</a>
+        </nav>
+
+        <input id="search" type="search" placeholder="Buscar productos..." />
+        <button id="cartToggle" class="cart-btn">
+          🛒
+          <span id="cartCount" class="badge" style="display:none">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <aside class="sidebar">
+        <div>
+          <div class="label">Categoría</div>
+          <select id="category">
+            <option value="Todas">Todas</option>
+          </select>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="label">Ordenar</div>
+          <select id="sort">
+            <option value="recomendado">Recomendado</option>
+            <option value="precio-asc">Precio: bajo a alto</option>
+            <option value="precio-desc">Precio: alto a bajo</option>
+          </select>
+        </div>
+      </aside>
+
+      <section>
+        <div class="section-head">
+          <h2>Productos</h2>
+          <div id="resultsCount" class="muted">Mostrando 0 resultados</div>
+        </div>
+        <div id="productsGrid" class="products"></div>
+      </section>
+    </div>
+
+    <footer>
+      © <span id="year"></span> MAKARO. Todos los derechos reservados.
+    </footer>
+  </main>
+
+  <aside id="cartSidebar" class="cart-sidebar">
+    <div class="cart-head">
+      <div><strong>Tu carrito</strong></div>
+      <button id="closeCart" class="btn">Cerrar</button>
+    </div>
+    <div id="cartList" class="cart-list"></div>
+    <div class="cart-footer">
+      <div class="cart-total">
+        <strong>Total</strong>
+        <span id="cartTotal">S/ 0.00</span>
+      </div>
+      <div class="cart-buttons">
+        <button id="checkoutBtn" class="btn-primary">Pagar</button>
+        <button id="clearBtn" class="btn">Vaciar</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="modalOverlay" class="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modalTitle"></strong>
+        <button id="closeModal" class="btn">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <img id="modalImage" src="" alt="">
+        <div>
+          <div id="modalPrice" class="price"></div>
+          <p id="modalDesc" class="muted"></p>
+          <div>
+            <div class="label">Tallas</div>
+            <div id="modalSizes" class="sizes"></div>
+          </div>
+          <button id="modalAdd" class="btn-primary">Agregar al carrito</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
